@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: student_imperial_real_app
+    working_dir: /var/www
+    volumes:
+      - /Users/ieuk/project/student.imperial:/var/www
+    depends_on:
+      - mysql
+
+  nginx:
+    image: nginx:alpine
+    container_name: student_imperial_real_nginx
+    ports:
+      - "5055:80"
+    volumes:
+      - /Users/ieuk/project/student.imperial:/var/www
+      - /Users/ieuk/project/student.imperial/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.0
+    container_name: student_imperial_real_mysql
+    ports:
+      - "3315:3306"
+    environment:
+      MYSQL_DATABASE: student_imperial
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_PASSWORD: secret
+      MYSQL_USER: laravel
+    volumes:
+      - student_imperial_real_mysql_data:/var/lib/mysql
+
+volumes:
+  student_imperial_real_mysql_data:
